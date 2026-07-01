@@ -1,0 +1,221 @@
+:root {
+  --aps-sidebar-width: 260px;
+  --aps-navbar-height: 62px;
+  --aps-primary: #2563eb;
+  --aps-sidebar-bg: #0f172a;
+  --aps-sidebar-fg: #cbd5e1;
+  --aps-sidebar-active: #2563eb;
+  --aps-bg: #f1f5f9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--aps-bg);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+/* ---------------------------------------------------------------- Shell */
+.aps-shell {
+  min-height: 100vh;
+}
+
+.aps-main {
+  margin-left: var(--aps-sidebar-width);
+  min-height: 100vh;
+  transition: margin-left 0.2s ease;
+}
+
+.aps-content {
+  padding: 1.25rem 1.5rem 2.5rem;
+}
+
+.aps-page {
+  margin-top: 1rem;
+}
+
+/* -------------------------------------------------------------- Sidebar */
+.aps-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--aps-sidebar-width);
+  height: 100vh;
+  background: var(--aps-sidebar-bg);
+  color: var(--aps-sidebar-fg);
+  display: flex;
+  flex-direction: column;
+  z-index: 1040;
+  transition: transform 0.25s ease;
+}
+
+.aps-sidebar-brand {
+  height: var(--aps-navbar-height);
+  display: flex;
+  align-items: center;
+  padding: 0 1.25rem;
+  font-size: 1.1rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aps-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.75rem 0.75rem 2rem;
+}
+
+.aps-nav-group + .aps-nav-group {
+  margin-top: 0.5rem;
+}
+
+.aps-nav-section {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 0.75rem 0.75rem 0.35rem;
+  font-weight: 600;
+}
+
+.aps-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--aps-sidebar-fg);
+  text-decoration: none;
+  font-size: 0.92rem;
+  margin-bottom: 0.15rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.aps-nav-link i {
+  font-size: 1.1rem;
+}
+
+.aps-nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.aps-nav-link.active {
+  background: var(--aps-sidebar-active);
+  color: #fff;
+}
+
+.aps-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1035;
+}
+
+/* -------------------------------------------------------------- Navbar */
+.aps-navbar {
+  height: var(--aps-navbar-height);
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+/* ---------------------------------------------------------- Breadcrumb */
+.aps-breadcrumb .breadcrumb {
+  font-size: 0.85rem;
+}
+
+/* -------------------------------------------------------------- Cards */
+.card {
+  border-radius: 0.65rem;
+}
+
+.btn {
+  border-radius: 0.5rem;
+}
+
+/* --------------------------------------------------------------- Auth */
+.aps-auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.aps-auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border-radius: 0.9rem;
+  padding: 2.25rem;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.aps-auth-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 1rem;
+  background: var(--aps-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+/* -------------------------------------------------------- Error pages */
+.aps-error-page {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------------------------------------------------------------- Print */
+@media print {
+  .aps-sidebar,
+  .aps-navbar,
+  .aps-breadcrumb,
+  .no-print {
+    display: none !important;
+  }
+  .aps-main {
+    margin-left: 0 !important;
+  }
+  .aps-content {
+    padding: 0 !important;
+  }
+  body {
+    background: #fff;
+  }
+  .card {
+    box-shadow: none !important;
+    border: 1px solid #e2e8f0 !important;
+  }
+}
+
+/* ------------------------------------------------------------ Responsive */
+@media (max-width: 991.98px) {
+  .aps-main {
+    margin-left: 0;
+  }
+  .aps-sidebar {
+    transform: translateX(-100%);
+  }
+  .aps-sidebar.is-open {
+    transform: translateX(0);
+  }
+}
