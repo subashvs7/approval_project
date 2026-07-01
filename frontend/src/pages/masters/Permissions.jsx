@@ -9,7 +9,7 @@ import permissionService from '../../services/permissionService';
 
 const moduleLabel = (m) => (m || '—').replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
-export default function Permissions() {
+export default function Permissions({ isEmbedded = false }) {
   const crud = useCrud(permissionService, { perPage: 20, initialSort: { by: 'module', dir: 'asc' } });
   const [modules, setModules] = useState([]);
 
@@ -26,9 +26,9 @@ export default function Permissions() {
 
   return (
     <div>
-      <PageHeader title="Permissions" subtitle="The catalogue of system permissions (read-only)" />
+      {!isEmbedded && <PageHeader title="Permissions" subtitle="The catalogue of system permissions (read-only)" />}
 
-      <div className="card border-0 shadow-sm">
+      <div className={`card border-0 ${isEmbedded ? '' : 'shadow-sm'}`}>
         <div className="card-body border-bottom d-flex flex-wrap gap-2 align-items-center justify-content-between">
           <SearchInput onSearch={crud.setSearch} placeholder="Search permissions..." />
           <select

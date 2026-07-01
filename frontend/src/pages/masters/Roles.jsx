@@ -182,7 +182,7 @@ function RoleForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Roles() {
+export default function Roles({ isEmbedded = false }) {
   const columns = [
     { key: 'name', label: 'Role', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { key: 'slug', label: 'Slug', sortable: true, render: (r) => <code>{r.slug}</code> },
@@ -198,6 +198,7 @@ export default function Roles() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Roles"
       subtitle="Manage roles and their permissions"
       entityName="Role"

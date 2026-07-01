@@ -135,7 +135,7 @@ function TypeForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function ApprovalTypes() {
+export default function ApprovalTypes({ isEmbedded = false }) {
   const { options: categoryFilter } = useOptions(() => lookupService.approvalCategories(), []);
 
   const columns = [
@@ -168,6 +168,7 @@ export default function ApprovalTypes() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Approval Types"
       subtitle="Define the kinds of approvals employees can request"
       entityName="Approval Type"

@@ -315,7 +315,7 @@ function WorkflowForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Workflows() {
+export default function Workflows({ isEmbedded = false }) {
   const { options: typeFilter } = useOptions(() => lookupService.approvalTypes(), []);
 
   const columns = [
@@ -363,6 +363,7 @@ export default function Workflows() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Workflows"
       subtitle="Configure multi-step approval chains per approval type"
       entityName="Workflow"

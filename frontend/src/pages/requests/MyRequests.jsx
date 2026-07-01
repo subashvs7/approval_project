@@ -117,7 +117,7 @@ function RequestForm({ record, types, onSubmit, onCancel }) {
   );
 }
 
-export default function MyRequests() {
+export default function MyRequests({ isEmbedded = false }) {
   const { hasPermission } = useAuth();
   const crud = useCrud(requestService, { initialSort: { by: 'created_at', dir: 'desc' } });
 
@@ -174,17 +174,20 @@ export default function MyRequests() {
 
   return (
     <div>
-      <PageHeader title="My Requests" subtitle="Create and track your approval requests">
-        {hasPermission('requests.create') && (
-          <Button icon="bi-plus-lg" onClick={openCreate}>
-            New Request
-          </Button>
-        )}
-      </PageHeader>
+      {!isEmbedded && (
+        <PageHeader title="My Requests" subtitle="Create and track your approval requests">
+          {hasPermission('requests.create') && (
+            <Button icon="bi-plus-lg" onClick={openCreate}>
+              New Request
+            </Button>
+          )}
+        </PageHeader>
+      )}
 
-      <div className="card border-0 shadow-sm">
+      <div className={`card border-0 ${isEmbedded ? '' : 'shadow-sm'}`}>
         <div className="card-body border-bottom d-flex flex-wrap gap-2 align-items-center justify-content-between">
-          <SearchInput onSearch={crud.setSearch} placeholder="Search by title or number..." />
+          <div className="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+            <SearchInput onSearch={crud.setSearch} placeholder="Search by title or number..." />
           <select
             className="form-select form-select-sm"
             style={{ minWidth: 150 }}
@@ -198,6 +201,12 @@ export default function MyRequests() {
               </option>
             ))}
           </select>
+          </div>
+          {isEmbedded && hasPermission('requests.create') && (
+            <Button icon="bi-plus-lg" onClick={openCreate}>
+              New Request
+            </Button>
+          )}
         </div>
 
         <DataTable

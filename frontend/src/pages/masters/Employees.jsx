@@ -250,7 +250,7 @@ function EmployeeForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Employees() {
+export default function Employees({ isEmbedded = false }) {
   const { options: companyFilter } = useOptions(() => lookupService.companies(), []);
   const { options: roleFilter } = useOptions(() => lookupService.roles(), []);
 
@@ -276,6 +276,7 @@ export default function Employees() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Employees"
       subtitle="Manage employees, roles and reporting hierarchy"
       entityName="Employee"

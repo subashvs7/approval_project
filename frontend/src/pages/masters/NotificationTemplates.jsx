@@ -109,7 +109,7 @@ const CHANNEL_BADGE = {
   both: 'text-bg-primary',
 };
 
-export default function NotificationTemplates() {
+export default function NotificationTemplates({ isEmbedded = false }) {
   const columns = [
     { key: 'name', label: 'Name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { key: 'code', label: 'Code', sortable: true, render: (r) => <code>{r.code}</code> },
@@ -124,6 +124,7 @@ export default function NotificationTemplates() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Notification Templates"
       subtitle="Configure the messages sent for each event"
       entityName="Notification Template"

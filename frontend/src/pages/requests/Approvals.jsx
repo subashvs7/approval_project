@@ -12,7 +12,7 @@ import approvalService from '../../services/approvalService';
 const pendingService = { list: (params) => approvalService.pending(params) };
 const historyService = { list: (params) => approvalService.history(params) };
 
-export default function Approvals() {
+export default function Approvals({ isEmbedded = false }) {
   const [tab, setTab] = useState('pending');
   const [detailId, setDetailId] = useState(null);
 
@@ -43,7 +43,7 @@ export default function Approvals() {
 
   return (
     <div>
-      <PageHeader title="Approvals" subtitle="Review and act on requests awaiting you" />
+      {!isEmbedded && <PageHeader title="Approvals" subtitle="Review and act on requests awaiting you" />}
 
       <ul className="nav nav-pills mb-3">
         <li className="nav-item">
@@ -61,7 +61,7 @@ export default function Approvals() {
         </li>
       </ul>
 
-      <div className="card border-0 shadow-sm">
+      <div className={`card border-0 ${isEmbedded ? '' : 'shadow-sm'}`}>
         <div className="card-body border-bottom">
           <SearchInput onSearch={crud.setSearch} placeholder="Search by title or number..." />
         </div>

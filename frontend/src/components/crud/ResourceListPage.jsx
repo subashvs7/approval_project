@@ -43,6 +43,7 @@ export default function ResourceListPage({
   renderFilters,
   canDeleteRow,
   canEditRow,
+  isEmbedded = false,
 }) {
   const { hasPermission } = useAuth();
   const crud = useCrud(service, crudOptions);
@@ -111,21 +112,26 @@ export default function ResourceListPage({
 
   return (
     <div>
-      <PageHeader title={title} subtitle={subtitle}>
-        {canCreate && (
-          <Button icon="bi-plus-lg" onClick={openCreate}>
-            {createLabel}
-          </Button>
-        )}
-      </PageHeader>
+      {!isEmbedded && (
+        <PageHeader title={title} subtitle={subtitle}>
+          {canCreate && (
+            <Button icon="bi-plus-lg" onClick={openCreate}>
+              {createLabel}
+            </Button>
+          )}
+        </PageHeader>
+      )}
 
-      <div className="card border-0 shadow-sm">
+      <div className={`card border-0 ${isEmbedded ? '' : 'shadow-sm'}`}>
         <div className="card-body border-bottom d-flex flex-wrap gap-2 align-items-center justify-content-between">
-          <SearchInput onSearch={crud.setSearch} placeholder={searchPlaceholder} />
-          {renderFilters && (
-            <div className="d-flex flex-wrap gap-2 align-items-center">
-              {renderFilters({ filters: crud.filters, setFilters: crud.setFilters })}
-            </div>
+          <div className="d-flex flex-wrap gap-2 align-items-center flex-grow-1">
+            <SearchInput onSearch={crud.setSearch} placeholder={searchPlaceholder} />
+            {renderFilters && renderFilters({ filters: crud.filters, setFilters: crud.setFilters })}
+          </div>
+          {isEmbedded && canCreate && (
+            <Button icon="bi-plus-lg" onClick={openCreate}>
+              {createLabel}
+            </Button>
           )}
         </div>
 

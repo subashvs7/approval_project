@@ -97,7 +97,7 @@ function CategoryForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function ApprovalCategories() {
+export default function ApprovalCategories({ isEmbedded = false }) {
   const columns = [
     { key: 'name', label: 'Name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { key: 'code', label: 'Code', sortable: true },
@@ -107,6 +107,7 @@ export default function ApprovalCategories() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Approval Categories"
       subtitle="Group approval types (e.g. Financial, Non-Financial)"
       entityName="Approval Category"

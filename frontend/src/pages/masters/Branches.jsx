@@ -153,7 +153,7 @@ function BranchForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Branches() {
+export default function Branches({ isEmbedded = false }) {
   const { options: companyFilterOptions } = useOptions(() => companyService.options(), []);
 
   const columns = [
@@ -176,6 +176,7 @@ export default function Branches() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Branches"
       subtitle="Manage company branches"
       entityName="Branch"

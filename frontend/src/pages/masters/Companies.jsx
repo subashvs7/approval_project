@@ -116,7 +116,7 @@ function CompanyForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Companies() {
+export default function Companies({ isEmbedded = false }) {
   const columns = [
     { key: 'name', label: 'Name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { key: 'code', label: 'Code', sortable: true },
@@ -128,6 +128,7 @@ export default function Companies() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Companies"
       subtitle="Manage organisation companies"
       entityName="Company"

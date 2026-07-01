@@ -130,7 +130,7 @@ function DepartmentForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Departments() {
+export default function Departments({ isEmbedded = false }) {
   const { options: companyFilterOptions } = useOptions(() => companyService.options(), []);
 
   const columns = [
@@ -143,6 +143,7 @@ export default function Departments() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Departments"
       subtitle="Manage company departments"
       entityName="Department"

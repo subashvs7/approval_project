@@ -141,7 +141,7 @@ function DesignationForm({ record, onSubmit, onCancel }) {
   );
 }
 
-export default function Designations() {
+export default function Designations({ isEmbedded = false }) {
   const columns = [
     { key: 'level', label: 'Level', sortable: true, width: 90, render: (r) => <span className="badge text-bg-light">{r.level}</span> },
     { key: 'name', label: 'Name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
@@ -153,6 +153,7 @@ export default function Designations() {
 
   return (
     <ResourceListPage
+      isEmbedded={isEmbedded}
       title="Designations"
       subtitle="Manage job designations and seniority levels"
       entityName="Designation"
