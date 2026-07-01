@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import { AuthProvider } from './context/AuthContext';
@@ -6,38 +7,43 @@ import PublicRoute from './routes/PublicRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
 import AuthLayout from './layouts/AuthLayout';
 import DashboardLayout from './layouts/DashboardLayout';
+import Spinner from './components/ui/Spinner';
 
-import Login from './pages/auth/Login';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import ResetPassword from './pages/auth/ResetPassword';
+// Route-level code splitting: each page ships in its own chunk and is only
+// downloaded when first visited, keeping the initial bundle small and the app
+// shell fast to load.
+const Login = lazy(() => import('./pages/auth/Login'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 
-import Dashboard from './pages/Dashboard';
-import Profile from './pages/Profile';
-import ChangePassword from './pages/ChangePassword';
-import Forbidden from './pages/errors/Forbidden';
-import NotFound from './pages/errors/NotFound';
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Profile = lazy(() => import('./pages/Profile'));
+const ChangePassword = lazy(() => import('./pages/ChangePassword'));
+const Forbidden = lazy(() => import('./pages/errors/Forbidden'));
+const NotFound = lazy(() => import('./pages/errors/NotFound'));
 
-import Companies from './pages/masters/Companies';
-import Branches from './pages/masters/Branches';
-import Departments from './pages/masters/Departments';
-import Designations from './pages/masters/Designations';
-import Employees from './pages/masters/Employees';
-import ApprovalCategories from './pages/masters/ApprovalCategories';
-import ApprovalTypes from './pages/masters/ApprovalTypes';
-import Workflows from './pages/masters/Workflows';
-import MyRequests from './pages/requests/MyRequests';
-import Approvals from './pages/requests/Approvals';
-import Notifications from './pages/Notifications';
-import NotificationTemplates from './pages/masters/NotificationTemplates';
-import Reports from './pages/Reports';
-import Roles from './pages/masters/Roles';
-import Permissions from './pages/masters/Permissions';
-import Settings from './pages/Settings';
+const Companies = lazy(() => import('./pages/masters/Companies'));
+const Branches = lazy(() => import('./pages/masters/Branches'));
+const Departments = lazy(() => import('./pages/masters/Departments'));
+const Designations = lazy(() => import('./pages/masters/Designations'));
+const Employees = lazy(() => import('./pages/masters/Employees'));
+const ApprovalCategories = lazy(() => import('./pages/masters/ApprovalCategories'));
+const ApprovalTypes = lazy(() => import('./pages/masters/ApprovalTypes'));
+const Workflows = lazy(() => import('./pages/masters/Workflows'));
+const MyRequests = lazy(() => import('./pages/requests/MyRequests'));
+const Approvals = lazy(() => import('./pages/requests/Approvals'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const NotificationTemplates = lazy(() => import('./pages/masters/NotificationTemplates'));
+const Reports = lazy(() => import('./pages/Reports'));
+const Roles = lazy(() => import('./pages/masters/Roles'));
+const Permissions = lazy(() => import('./pages/masters/Permissions'));
+const Settings = lazy(() => import('./pages/Settings'));
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <Suspense fallback={<Spinner fullPage label="Loading…" />}>
         <Routes>
           {/* Guest-only routes */}
           <Route element={<PublicRoute />}>
@@ -122,6 +128,7 @@ export default function App() {
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
 
         <ToastContainer position="top-right" autoClose={3500} newestOnTop theme="colored" />
       </BrowserRouter>

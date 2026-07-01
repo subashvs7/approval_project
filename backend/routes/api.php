@@ -211,6 +211,8 @@ Route::middleware('auth:sanctum')->group(function () {
     | (e.g. the employee form) can build their selects.
     */
     Route::prefix('lookups')->group(function () {
+        // Batched reference data — one request feeds an entire form.
+        Route::get('bootstrap', [LookupController::class, 'bootstrap']);
         Route::get('companies', [LookupController::class, 'companies']);
         Route::get('branches', [LookupController::class, 'branches']);
         Route::get('departments', [LookupController::class, 'departments']);

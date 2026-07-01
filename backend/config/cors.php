@@ -28,7 +28,10 @@ return [
 
     'exposed_headers' => [],
 
-    'max_age' => 0,
+    // Cache the CORS preflight (OPTIONS) response in the browser for 24h so it
+    // is not re-sent before every single API call. Without this each GET is
+    // preceded by an OPTIONS round-trip, doubling requests on the dev server.
+    'max_age' => 86400,
 
     'supports_credentials' => true,
 

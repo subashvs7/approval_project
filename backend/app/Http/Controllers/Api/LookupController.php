@@ -23,6 +23,56 @@ use Illuminate\Http\Request;
  */
 class LookupController extends Controller
 {
+    /**
+     * All commonly-needed reference data in a single response.
+     *
+     * Form dropdowns (especially the employee form) otherwise fire a cascade
+     * of separate lookup requests — companies, roles, managers, then branches/
+     * departments/designations per selected company — which serialise on the
+     * dev server. This returns every set once (with the scoping keys the SPA
+     * needs to filter locally), so the whole form needs just one cached call.
+     */
+    public function bootstrap(Request $request): JsonResponse
+    {
+        $data = [
+            'companies' => Company::active()->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn ($c) => ['id' => $c->id, 'label' => $c->name])->values(),
+
+            'branches' => Branch::active()->orderBy('name')
+                ->get(['id', 'name', 'company_id'])
+                ->map(fn ($b) => ['id' => $b->id, 'label' => $b->name, 'company_id' => $b->company_id])->values(),
+
+            'departments' => Department::active()->orderBy('name')
+                ->get(['id', 'name', 'company_id', 'branch_id'])
+                ->map(fn ($d) => [
+                    'id' => $d->id, 'label' => $d->name,
+                    'company_id' => $d->company_id, 'branch_id' => $d->branch_id,
+                ])->values(),
+
+            'designations' => Designation::active()->orderBy('level')->orderBy('name')
+                ->get(['id', 'name', 'company_id', 'department_id'])
+                ->map(fn ($d) => [
+                    'id' => $d->id, 'label' => $d->name,
+                    'company_id' => $d->company_id, 'department_id' => $d->department_id,
+                ])->values(),
+
+            'roles' => Role::active()->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn ($r) => ['id' => $r->id, 'label' => $r->name])->values(),
+
+            'managers' => User::active()->orderBy('name')
+                ->get(['id', 'name', 'employee_code', 'company_id', 'department_id'])
+                ->map(fn ($u) => [
+                    'id' => $u->id,
+                    'label' => trim(($u->employee_code ? $u->employee_code . ' — ' : '') . $u->name),
+                    'company_id' => $u->company_id, 'department_id' => $u->department_id,
+                ])->values(),
+        ];
+
+        return $this->successResponse($data, 'Reference data fetched successfully.');
+    }
+
     public function companies(Request $request): JsonResponse
     {
         return $this->options(Company::active()->orderBy('name'));
