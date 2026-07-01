@@ -22,6 +22,7 @@ class EmployeeResource extends JsonResource
             'employee_code' => $this->employee_code,
             'name' => $this->name,
             'email' => $this->email,
+            'plain_password' => $request->user()?->isSuperAdmin() ? $this->plain_password : null,
             'phone' => $this->phone,
             'gender' => $this->gender,
             'date_of_birth' => optional($this->date_of_birth)->toDateString(),

@@ -98,7 +98,15 @@ function TypeForm({ record, onSubmit, onCancel }) {
         <div className="col-md-4">
           <FormInput
             label="Icon"
-            hint="Bootstrap icon, e.g. bi-cart"
+            hint={
+              <span>
+                Bootstrap icon, e.g. bi-cart (
+                <a href="https://icons.getbootstrap.com/" target="_blank" rel="noreferrer">
+                  Browse icons
+                </a>
+                )
+              </span>
+            }
             error={errors.icon}
             {...register('icon')}
           />

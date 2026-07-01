@@ -27,7 +27,6 @@ function BranchForm({ record, onSubmit, onCancel }) {
     handleSubmit,
     setError,
     watch,
-    setValue,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(branchSchema),

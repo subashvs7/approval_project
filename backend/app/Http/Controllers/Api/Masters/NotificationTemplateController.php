@@ -40,4 +40,30 @@ class NotificationTemplateController extends BaseCrudController
     {
         return NotificationTemplateRequest::class;
     }
+
+    public function nextCode()
+    {
+        return response()->json(['code' => $this->generateCode()]);
+    }
+
+    protected function beforeSave(array $data, ?\Illuminate\Database\Eloquent\Model $record): array
+    {
+        if ($record === null && empty($data['code'])) {
+            $data['code'] = $this->generateCode();
+        }
+
+        return $data;
+    }
+
+    private function generateCode(): string
+    {
+        $next = (int) (NotificationTemplate::max('id') ?? 0) + 1;
+
+        do {
+            $code = 'TMP' . str_pad((string) $next, 3, '0', STR_PAD_LEFT);
+            $next++;
+        } while (NotificationTemplate::where('code', $code)->exists());
+
+        return $code;
+    }
 }

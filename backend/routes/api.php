@@ -177,6 +177,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Notification template master (admin-configurable, DB-driven).
     // The 'settings' module only defines view/edit, so writes use settings.edit.
+    Route::get('notification-templates/next-code', [NotificationTemplateController::class, 'nextCode'])
+        ->middleware('permission:settings.edit');
     Route::prefix('notification-templates')->group(function () {
         Route::get('/', [NotificationTemplateController::class, 'index'])->middleware('permission:settings.view');
         Route::post('/', [NotificationTemplateController::class, 'store'])->middleware('permission:settings.edit');

@@ -57,6 +57,8 @@ class EmployeeController extends BaseCrudController
         // Never overwrite the password with a blank value.
         if (empty($data['password'])) {
             unset($data['password']);
+        } else {
+            $data['plain_password'] = $data['password'];
         }
 
         // The confirmation field is validation-only.

@@ -19,6 +19,7 @@ import requestService from '../../services/requestService';
 import lookupService from '../../services/lookupService';
 import { makeRequestSchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
+import attachmentService from '../../services/attachmentService';
 
 const PRIORITY_OPTIONS = [
   { value: 'low', label: 'Low' },
@@ -29,6 +30,7 @@ const STATUS_OPTIONS = ['draft', 'pending', 'approved', 'rejected', 'returned', 
 
 function RequestForm({ record, types, onSubmit, onCancel }) {
   const [saving, setSaving] = useState(false);
+  const [files, setFiles] = useState([]);
 
   // Determine whether the currently-selected type requires an amount.
   const initialType = types.find((t) => String(t.value) === String(record?.approval_type_id));
@@ -56,7 +58,7 @@ function RequestForm({ record, types, onSubmit, onCancel }) {
   const submit = async (values) => {
     setSaving(true);
     try {
-      await onSubmit({ ...values, amount: values.amount === '' ? null : values.amount });
+      await onSubmit({ ...values, amount: values.amount === '' ? null : values.amount }, files);
     } catch (error) {
       Object.entries(extractValidationErrors(error)).forEach(([f, m]) =>
         setError(f, { type: 'server', message: m })
@@ -111,6 +113,17 @@ function RequestForm({ record, types, onSubmit, onCancel }) {
           />
           {errors.description && <div className="invalid-feedback d-block">{errors.description.message}</div>}
         </div>
+        <div className="col-12">
+          <label className="form-label fw-semibold">Attachments</label>
+          <input
+            type="file"
+            multiple
+            className="form-control"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.jpg,.jpeg,.png,.gif,.webp"
+            onChange={(e) => setFiles(Array.from(e.target.files || []))}
+          />
+          <div className="form-text">You can attach multiple files. Max size 5MB each.</div>
+        </div>
       </div>
       <FormActions onCancel={onCancel} saving={saving} submitLabel={record ? 'Save Changes' : 'Create Draft'} />
     </form>
@@ -142,9 +155,19 @@ export default function MyRequests({ isEmbedded = false }) {
     setFormOpen(true);
   };
 
-  const submitForm = async (payload) => {
-    if (editing) await crud.update(editing.id, payload);
-    else await crud.create(payload);
+  const submitForm = async (payload, files) => {
+    let result;
+    if (editing) result = await crud.update(editing.id, payload);
+    else result = await crud.create(payload);
+
+    if (files && files.length > 0) {
+      try {
+        await attachmentService.upload(result.id, files);
+      } catch (err) {
+        toast.error('Request saved, but some files failed to upload.');
+      }
+    }
+
     toast.success(`Request ${editing ? 'updated' : 'created'}.`);
     setFormOpen(false);
     setEditing(null);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ResourceListPage from '../../components/crud/ResourceListPage';
@@ -27,6 +27,7 @@ function TemplateForm({ record, onSubmit, onCancel }) {
     register,
     handleSubmit,
     watch,
+    setValue,
     setError,
     formState: { errors },
   } = useForm({
@@ -40,6 +41,19 @@ function TemplateForm({ record, onSubmit, onCancel }) {
       status: record ? record.status : 1,
     },
   });
+
+  useEffect(() => {
+    let active = true;
+    if (!record) {
+      notificationTemplateService
+        .nextCode()
+        .then((code) => active && setValue('code', code))
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, [record, setValue]);
 
   const submit = async (values) => {
     setSaving(true);

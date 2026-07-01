@@ -41,6 +41,12 @@ export default function Reports() {
     return p;
   };
 
+  const handleReset = () => {
+    setFilters(EMPTY_FILTERS);
+    setMode('summary');
+    setGroupBy('approval_type');
+  };
+
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -159,7 +165,7 @@ export default function Reports() {
               <input type="date" className="form-control form-control-sm" value={filters.date_to} onChange={(e) => setFilters((f) => ({ ...f, date_to: e.target.value }))} />
             </div>
             <div className="col-md-2">
-              <button className="btn btn-sm btn-light w-100" onClick={() => setFilters(EMPTY_FILTERS)}>
+              <button type="button" className="btn btn-sm btn-light w-100" onClick={handleReset}>
                 <i className="bi bi-arrow-counterclockwise me-1" /> Reset
               </button>
             </div>

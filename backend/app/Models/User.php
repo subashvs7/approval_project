@@ -29,6 +29,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'plain_password',
         'phone',
         'gender',
         'date_of_birth',

@@ -26,7 +26,6 @@ function DepartmentForm({ record, onSubmit, onCancel }) {
     register,
     handleSubmit,
     watch,
-    setValue,
     setError,
     formState: { errors },
   } = useForm({

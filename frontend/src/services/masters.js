@@ -39,5 +39,8 @@ export const approvalTypeService = {
   nextCode: () => api.get('/approval-types/next-code').then((r) => r.data.data.code),
 };
 export const workflowService = createCrudService('workflows');
-export const notificationTemplateService = createCrudService('notification-templates');
+export const notificationTemplateService = {
+  ...createCrudService('notification-templates'),
+  nextCode: () => api.get('/notification-templates/next-code').then((r) => r.data.code),
+};
 export const roleService = createCrudService('roles');
