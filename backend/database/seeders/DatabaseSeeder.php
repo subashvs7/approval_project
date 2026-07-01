@@ -15,14 +15,17 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            // RBAC roles + permission catalogue.
             RolePermissionSeeder::class,
+            // Only non-ABN account: the system super-admin.
             AdminUserSeeder::class,
-            OrganizationSeeder::class,
-            EmployeeSeeder::class,
+            // ABN Consultancy Service org (company/branch/departments/designations)
+            // + the full staff roster from the Employee Code Report.
+            AbnStaffSeeder::class,
+            // Approval configuration + supporting config data.
             ApprovalConfigSeeder::class,
             NotificationTemplateSeeder::class,
             SystemSettingSeeder::class,
-            RequestSeeder::class,
         ]);
     }
 }

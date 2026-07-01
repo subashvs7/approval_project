@@ -6,7 +6,10 @@ use App\Http\Controllers\Api\BaseCrudController;
 use App\Http\Requests\Masters\EmployeeRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Models\User;
+use App\Support\CodeGenerator;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class EmployeeController extends BaseCrudController
 {
@@ -26,6 +29,17 @@ class EmployeeController extends BaseCrudController
     ];
 
     protected string $label = 'Employee';
+
+    /**
+     * GET /employees/next-code?name=John+Employee
+     * Returns the meaningful employee code that would be auto-generated.
+     */
+    public function nextCode(Request $request): JsonResponse
+    {
+        $code = CodeGenerator::forName($request->input('name'), User::class, 'employee_code', [], 'EMP');
+
+        return $this->successResponse(['code' => $code], 'Next employee code generated.');
+    }
 
     protected function modelClass(): string
     {
@@ -64,23 +78,12 @@ class EmployeeController extends BaseCrudController
         // The confirmation field is validation-only.
         unset($data['password_confirmation']);
 
-        // Generate an employee code on create when not supplied.
+        // Generate a meaningful employee code from the name (e.g. "John
+        // Employee" -> "JE") on create when not supplied.
         if ($record === null && empty($data['employee_code'])) {
-            $data['employee_code'] = $this->generateEmployeeCode();
+            $data['employee_code'] = CodeGenerator::forName($data['name'] ?? null, User::class, 'employee_code', [], 'EMP');
         }
 
         return $data;
-    }
-
-    private function generateEmployeeCode(): string
-    {
-        $next = (int) (User::withoutGlobalScopes()->max('id') ?? 0) + 1;
-
-        do {
-            $code = 'EMP' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
-            $next++;
-        } while (User::withoutGlobalScopes()->where('employee_code', $code)->exists());
-
-        return $code;
     }
 }

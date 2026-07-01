@@ -5,31 +5,52 @@ import api from './api';
  * Concrete services for the organisation master resources. Each reuses the
  * shared CRUD service factory.
  */
-export const companyService = createCrudService('companies');
+export const companyService = {
+  ...createCrudService('companies'),
+  /** Returns the meaningful code that would be auto-generated for a company name. */
+  nextCode: (name = '') => {
+    const params = name ? { name } : {};
+    return api.get('/companies/next-code', { params }).then((r) => r.data.data.code);
+  },
+};
 export const branchService = {
   ...createCrudService('branches'),
-  /** Returns the next auto-generated code for a branch, optionally scoped to a company. */
-  nextCode: (companyId = null) => {
-    const params = companyId ? { company_id: companyId } : {};
+  /** Returns the meaningful code auto-generated from a branch name (scoped to a company). */
+  nextCode: (companyId = null, name = '') => {
+    const params = {};
+    if (companyId) params.company_id = companyId;
+    if (name) params.name = name;
     return api.get('/branches/next-code', { params }).then((r) => r.data.data.code);
   },
 };
 export const departmentService = {
   ...createCrudService('departments'),
-  /** Returns the next auto-generated code for a department, optionally scoped to a company. */
-  nextCode: (companyId = null) => {
-    const params = companyId ? { company_id: companyId } : {};
+  /** Returns the meaningful code auto-generated from a department name (scoped to a company). */
+  nextCode: (companyId = null, name = '') => {
+    const params = {};
+    if (companyId) params.company_id = companyId;
+    if (name) params.name = name;
     return api.get('/departments/next-code', { params }).then((r) => r.data.data.code);
   },
 };
 export const designationService = {
   ...createCrudService('designations'),
-  nextCode: (companyId = null) => {
-    const params = companyId ? { company_id: companyId } : {};
+  /** Returns the meaningful code auto-generated from a designation name (scoped to a company). */
+  nextCode: (companyId = null, name = '') => {
+    const params = {};
+    if (companyId) params.company_id = companyId;
+    if (name) params.name = name;
     return api.get('/designations/next-code', { params }).then((r) => r.data.data.code);
   },
 };
-export const employeeService = createCrudService('employees');
+export const employeeService = {
+  ...createCrudService('employees'),
+  /** Returns the meaningful employee code that would be auto-generated from a name. */
+  nextCode: (name = '') => {
+    const params = name ? { name } : {};
+    return api.get('/employees/next-code', { params }).then((r) => r.data.data.code);
+  },
+};
 export const approvalCategoryService = {
   ...createCrudService('approval-categories'),
   nextCode: () => api.get('/approval-categories/next-code').then((r) => r.data.data.code),

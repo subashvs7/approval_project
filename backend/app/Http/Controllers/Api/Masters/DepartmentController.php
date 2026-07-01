@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseCrudController;
 use App\Http\Requests\Masters\DepartmentRequest;
 use App\Http\Resources\DepartmentResource;
 use App\Models\Department;
+use App\Support\CodeGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,13 @@ class DepartmentController extends BaseCrudController
     public function nextCode(Request $request): JsonResponse
     {
         $companyId = $request->filled('company_id') ? (int) $request->input('company_id') : null;
-        $code = $this->generateDepartmentCode($companyId);
+        $code = CodeGenerator::forName(
+            $request->input('name'),
+            Department::class,
+            'code',
+            ['company_id' => $companyId],
+            'DEP'
+        );
 
         return $this->successResponse(['code' => $code], 'Next department code generated.');
     }
@@ -61,37 +68,26 @@ class DepartmentController extends BaseCrudController
     }
 
     /**
-     * Auto-generate the department code (DEP0001, DEP0002, ...) when none is
-     * supplied on create. On edit a blank code is dropped so the existing
-     * code is preserved.
+     * Auto-generate a meaningful department code from the name (e.g. "Human
+     * Resources" -> "HR") when none is supplied on create. On edit a blank
+     * code is dropped so the existing code is preserved.
      */
     protected function beforeSave(array $data, ?Model $record): array
     {
         if (empty($data['code'])) {
             if ($record === null) {
-                $data['code'] = $this->generateDepartmentCode($data['company_id'] ?? null);
+                $data['code'] = CodeGenerator::forName(
+                    $data['name'] ?? null,
+                    Department::class,
+                    'code',
+                    ['company_id' => $data['company_id'] ?? null],
+                    'DEP'
+                );
             } else {
                 unset($data['code']);
             }
         }
 
         return $data;
-    }
-
-    private function generateDepartmentCode(?int $companyId = null): string
-    {
-        $next = (int) (Department::withoutGlobalScopes()->max('id') ?? 0) + 1;
-
-        do {
-            $code = 'DEP' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
-            $next++;
-
-            $exists = Department::withoutGlobalScopes()
-                ->where('code', $code)
-                ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
-                ->exists();
-        } while ($exists);
-
-        return $code;
     }
 }

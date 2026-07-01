@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ResourceListPage from '../../components/crud/ResourceListPage';
@@ -7,6 +7,7 @@ import FormInput from '../../components/ui/FormInput';
 import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
+import useDebounce from '../../hooks/useDebounce';
 import { companyService } from '../../services/masters';
 import { companySchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
@@ -18,6 +19,7 @@ const STATUS_OPTIONS = [
 
 function CompanyForm({ record, onSubmit, onCancel }) {
   const [saving, setSaving] = useState(false);
+  const [nextCode, setNextCode] = useState('Auto-generated on save');
   const {
     register,
     handleSubmit,
@@ -40,6 +42,15 @@ function CompanyForm({ record, onSubmit, onCancel }) {
       status: record ? record.status : 1,
     },
   });
+
+  // Live preview of the meaningful code that will be generated from the name.
+  const debouncedName = useDebounce(watch('name'), 400);
+  useEffect(() => {
+    if (record) return;
+    companyService.nextCode(debouncedName)
+      .then((code) => setNextCode(`Will be: ${code}`))
+      .catch(() => setNextCode('Auto-generated on save'));
+  }, [record, debouncedName]);
 
   const submit = async (values) => {
     setSaving(true);
@@ -66,11 +77,13 @@ function CompanyForm({ record, onSubmit, onCancel }) {
             <label className="form-label fw-semibold">Code</label>
             <input
               className="form-control"
-              value={record ? record.code : 'Auto-generated on save'}
+              value={record ? record.code : nextCode}
               disabled
               readOnly
             />
-            <div className="form-text">Company codes are generated automatically (COM0001, …).</div>
+            <div className="form-text">
+              Auto-generated from the company name (e.g. “Human Resources” → “HR”).
+            </div>
           </div>
         </div>
         <div className="col-md-6">

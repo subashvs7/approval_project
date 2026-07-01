@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseCrudController;
 use App\Http\Requests\Masters\DesignationRequest;
 use App\Http\Resources\DesignationResource;
 use App\Models\Designation;
+use App\Support\CodeGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,13 @@ class DesignationController extends BaseCrudController
     public function nextCode(Request $request): JsonResponse
     {
         $companyId = $request->filled('company_id') ? (int) $request->input('company_id') : null;
-        $code = $this->generateDesignationCode($companyId);
+        $code = CodeGenerator::forName(
+            $request->input('name'),
+            Designation::class,
+            'code',
+            ['company_id' => $companyId],
+            'DES'
+        );
 
         return $this->successResponse(['code' => $code], 'Next designation code generated.');
     }
@@ -61,37 +68,26 @@ class DesignationController extends BaseCrudController
     }
 
     /**
-     * Auto-generate the designation code (DES0001, DES0002, ...) when none is
-     * supplied on create. On edit a blank code is dropped so the existing
-     * code is preserved.
+     * Auto-generate a meaningful designation code from the name (e.g.
+     * "Software Engineer" -> "SE") when none is supplied on create. On edit a
+     * blank code is dropped so the existing code is preserved.
      */
     protected function beforeSave(array $data, ?Model $record): array
     {
         if (empty($data['code'])) {
             if ($record === null) {
-                $data['code'] = $this->generateDesignationCode($data['company_id'] ?? null);
+                $data['code'] = CodeGenerator::forName(
+                    $data['name'] ?? null,
+                    Designation::class,
+                    'code',
+                    ['company_id' => $data['company_id'] ?? null],
+                    'DES'
+                );
             } else {
                 unset($data['code']);
             }
         }
 
         return $data;
-    }
-
-    private function generateDesignationCode(?int $companyId = null): string
-    {
-        $next = (int) (Designation::withoutGlobalScopes()->max('id') ?? 0) + 1;
-
-        do {
-            $code = 'DES' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
-            $next++;
-
-            $exists = Designation::withoutGlobalScopes()
-                ->where('code', $code)
-                ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
-                ->exists();
-        } while ($exists);
-
-        return $code;
     }
 }

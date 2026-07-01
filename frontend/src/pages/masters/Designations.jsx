@@ -8,6 +8,7 @@ import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
 import useOptions from '../../hooks/useOptions';
+import useDebounce from '../../hooks/useDebounce';
 import { companyService, departmentService, designationService } from '../../services/masters';
 import { designationSchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
@@ -43,6 +44,7 @@ function DesignationForm({ record, onSubmit, onCancel }) {
 
   const companyId = watch('company_id');
   const departmentId = watch('department_id');
+  const debouncedName = useDebounce(watch('name'), 400);
 
   const { options: departments } = useOptions(
     () =>
@@ -53,10 +55,10 @@ function DesignationForm({ record, onSubmit, onCancel }) {
   // Fetch live next code preview (create mode only).
   useEffect(() => {
     if (record) return;
-    designationService.nextCode(companyId || null)
+    designationService.nextCode(companyId || null, debouncedName)
       .then((code) => setNextCode(`Will be: ${code}`))
       .catch(() => setNextCode('Auto-generated if left blank'));
-  }, [record, companyId]);
+  }, [record, companyId, debouncedName]);
 
   const submit = async (values) => {
     setSaving(true);

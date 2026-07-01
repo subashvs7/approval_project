@@ -79,6 +79,8 @@ Route::middleware('auth:sanctum')->get('ping', function () {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->middleware('permission:dashboard.view');
 
+    Route::get('companies/next-code', [CompanyController::class, 'nextCode'])
+        ->middleware('permission:companies.create');
     crudRoutes('companies', CompanyController::class, 'companies');
 
     // Extra branch route – must be registered BEFORE crudRoutes so the
@@ -97,6 +99,8 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('permission:designations.create');
     crudRoutes('designations', DesignationController::class, 'designations');
 
+    Route::get('employees/next-code', [EmployeeController::class, 'nextCode'])
+        ->middleware('permission:employees.create');
     crudRoutes('employees', EmployeeController::class, 'employees');
 
     // Dynamic approval configuration (Phase 3)

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BaseCrudController;
 use App\Http\Requests\Masters\BranchRequest;
 use App\Http\Resources\BranchResource;
 use App\Models\Branch;
+use App\Support\CodeGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,13 +30,19 @@ class BranchController extends BaseCrudController
     protected string $label = 'Branch';
 
     /**
-     * GET /branches/next-code?company_id=1
-     * Returns the next code that would be auto-generated for a new branch.
+     * GET /branches/next-code?name=Head+Office&company_id=1
+     * Returns the meaningful code that would be auto-generated for the name.
      */
     public function nextCode(Request $request): JsonResponse
     {
         $companyId = $request->filled('company_id') ? (int) $request->input('company_id') : null;
-        $code = $this->generateBranchCode($companyId);
+        $code = CodeGenerator::forName(
+            $request->input('name'),
+            Branch::class,
+            'code',
+            ['company_id' => $companyId],
+            'BRN'
+        );
 
         return $this->successResponse(['code' => $code], 'Next branch code generated.');
     }
@@ -69,8 +76,14 @@ class BranchController extends BaseCrudController
     {
         if (empty($data['code'])) {
             if ($record === null) {
-                // Auto-generate on create, scoped to the company
-                $data['code'] = $this->generateBranchCode($data['company_id'] ?? null);
+                // Meaningful code from the name, unique within the company.
+                $data['code'] = CodeGenerator::forName(
+                    $data['name'] ?? null,
+                    Branch::class,
+                    'code',
+                    ['company_id' => $data['company_id'] ?? null],
+                    'BRN'
+                );
             } else {
                 // On edit, keep existing code if nothing was supplied
                 unset($data['code']);
@@ -78,22 +91,5 @@ class BranchController extends BaseCrudController
         }
 
         return $data;
-    }
-
-    private function generateBranchCode(?int $companyId = null): string
-    {
-        $next = (int) (Branch::withoutGlobalScopes()->max('id') ?? 0) + 1;
-
-        do {
-            $code = 'BRN' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
-            $next++;
-
-            $exists = Branch::withoutGlobalScopes()
-                ->where('code', $code)
-                ->when($companyId, fn ($q) => $q->where('company_id', $companyId))
-                ->exists();
-        } while ($exists);
-
-        return $code;
     }
 }

@@ -8,6 +8,7 @@ import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
 import useOptions from '../../hooks/useOptions';
+import useDebounce from '../../hooks/useDebounce';
 import { branchService, companyService, departmentService } from '../../services/masters';
 import { departmentSchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
@@ -42,6 +43,7 @@ function DepartmentForm({ record, onSubmit, onCancel }) {
 
   const companyId = watch('company_id');
   const branchId = watch('branch_id');
+  const debouncedName = useDebounce(watch('name'), 400);
   const { options: branches } = useOptions(
     () => (companyId ? branchService.options({ company_id: companyId }) : Promise.resolve([])),
     [companyId]
@@ -50,10 +52,10 @@ function DepartmentForm({ record, onSubmit, onCancel }) {
   // Fetch and display the next auto-generated code as a live placeholder (create mode only).
   useEffect(() => {
     if (record) return;
-    departmentService.nextCode(companyId || null)
+    departmentService.nextCode(companyId || null, debouncedName)
       .then((code) => setNextCode(`Will be: ${code}`))
       .catch(() => setNextCode('Auto-generated if left blank'));
-  }, [record, companyId]);
+  }, [record, companyId, debouncedName]);
 
   const submit = async (values) => {
     setSaving(true);

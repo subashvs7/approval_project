@@ -8,6 +8,7 @@ import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
 import useOptions from '../../hooks/useOptions';
+import useDebounce from '../../hooks/useDebounce';
 import { branchService, companyService } from '../../services/masters';
 import { branchSchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
@@ -46,17 +47,18 @@ function BranchForm({ record, onSubmit, onCancel }) {
     },
   });
 
-  // Watch company_id to refresh the preview when it changes (create mode only).
+  // Watch company_id + name to refresh the code preview when they change.
   const watchedCompanyId = watch('company_id');
+  const debouncedName = useDebounce(watch('name'), 400);
 
   useEffect(() => {
     // Only show a live preview on the create form (no existing record).
     if (record) return;
     const companyId = watchedCompanyId || null;
-    branchService.nextCode(companyId)
+    branchService.nextCode(companyId, debouncedName)
       .then((code) => setNextCode(`Will be: ${code}`))
       .catch(() => setNextCode('Auto-generated if left blank'));
-  }, [record, watchedCompanyId]);
+  }, [record, watchedCompanyId, debouncedName]);
 
   const submit = async (values) => {
     setSaving(true);

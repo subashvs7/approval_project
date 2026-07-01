@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ResourceListPage from '../../components/crud/ResourceListPage';
@@ -8,6 +8,8 @@ import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
 import useOptions from '../../hooks/useOptions';
+import useDebounce from '../../hooks/useDebounce';
+import useAuth from '../../hooks/useAuth';
 import { employeeService } from '../../services/masters';
 import lookupService from '../../services/lookupService';
 import { makeEmployeeSchema } from '../../utils/validators';
@@ -30,6 +32,7 @@ function SectionTitle({ children }) {
 function EmployeeForm({ record, onSubmit, onCancel }) {
   const isEdit = Boolean(record);
   const [saving, setSaving] = useState(false);
+  const [nextCode, setNextCode] = useState('Auto-generated if left blank');
   const schema = useMemo(() => makeEmployeeSchema(isEdit), [isEdit]);
 
   const {
@@ -60,6 +63,15 @@ function EmployeeForm({ record, onSubmit, onCancel }) {
       status: record ? record.status : 1,
     },
   });
+
+  // Live preview of the meaningful employee code generated from the name.
+  const debouncedName = useDebounce(watch('name'), 400);
+  useEffect(() => {
+    if (isEdit) return;
+    employeeService.nextCode(debouncedName)
+      .then((code) => setNextCode(`Will be: ${code}`))
+      .catch(() => setNextCode('Auto-generated if left blank'));
+  }, [isEdit, debouncedName]);
 
   const companyId = watch('company_id');
   const branchId = watch('branch_id');
@@ -119,7 +131,8 @@ function EmployeeForm({ record, onSubmit, onCancel }) {
         <div className="col-md-4">
           <FormInput
             label="Employee Code"
-            hint="Auto-generated if left blank"
+            placeholder={isEdit ? '' : nextCode}
+            hint={isEdit ? undefined : 'Auto-generated from the name if left blank'}
             error={errors.employee_code}
             {...register('employee_code')}
           />
@@ -250,7 +263,38 @@ function EmployeeForm({ record, onSubmit, onCancel }) {
   );
 }
 
+/**
+ * Password cell — masked by default, revealed by the eye icon. Only rendered
+ * for super-admins (the API only returns plain_password to them).
+ */
+function PasswordCell({ value }) {
+  const [visible, setVisible] = useState(false);
+
+  if (!value) {
+    return <span className="text-muted">—</span>;
+  }
+
+  return (
+    <div className="d-flex align-items-center gap-2">
+      <code className="text-body" style={{ minWidth: 90 }}>
+        {visible ? value : '••••••••'}
+      </code>
+      <button
+        type="button"
+        className="btn btn-sm btn-link p-0 text-secondary"
+        onClick={() => setVisible((v) => !v)}
+        title={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+      >
+        <i className={`bi ${visible ? 'bi-eye-slash' : 'bi-eye'}`} />
+      </button>
+    </div>
+  );
+}
+
 export default function Employees({ isEmbedded = false }) {
+  const { hasRole } = useAuth();
+  const isSuperAdmin = hasRole('super-admin');
   const { options: companyFilter } = useOptions(() => lookupService.companies(), []);
   const { options: roleFilter } = useOptions(() => lookupService.roles(), []);
 
@@ -271,6 +315,10 @@ export default function Employees({ isEmbedded = false }) {
     { key: 'department', label: 'Department', render: (r) => r.department?.name || '—' },
     { key: 'designation', label: 'Designation', render: (r) => r.designation?.name || '—' },
     { key: 'reporting_manager', label: 'Reports To', render: (r) => r.reporting_manager?.name || '—' },
+    // Super-admin only: reveal the employee's password with the eye icon.
+    ...(isSuperAdmin
+      ? [{ key: 'plain_password', label: 'Password', render: (r) => <PasswordCell value={r.plain_password} /> }]
+      : []),
     { key: 'status', label: 'Status', sortable: true, render: (r) => <StatusBadge status={r.status} /> },
   ];
 
