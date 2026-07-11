@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
+import { alertSuccess } from '../utils/swal';
 import useAuth from '../hooks/useAuth';
 import settingService from '../services/settingService';
 import PageHeader from '../components/ui/PageHeader';
@@ -42,7 +42,7 @@ export default function Settings() {
     try {
       const payload = Object.entries(values).map(([key, value]) => ({ key, value }));
       await settingService.update(payload);
-      toast.success('Settings saved.');
+      await alertSuccess('Settings saved.');
     } finally {
       setSaving(false);
     }

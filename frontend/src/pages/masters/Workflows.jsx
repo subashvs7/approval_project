@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ResourceListPage from '../../components/crud/ResourceListPage';
@@ -7,6 +7,7 @@ import FormInput from '../../components/ui/FormInput';
 import FormSelect from '../../components/ui/FormSelect';
 import StatusBadge from '../../components/ui/StatusBadge';
 import StatusFilter from '../../components/crud/StatusFilter';
+import Spinner from '../../components/ui/Spinner';
 import useOptions from '../../hooks/useOptions';
 import { workflowService } from '../../services/masters';
 import lookupService from '../../services/lookupService';
@@ -19,10 +20,13 @@ const STATUS_OPTIONS = [
 ];
 const APPROVER_TYPES = [
   { value: 'reporting_manager', label: 'Reporting Manager' },
+  { value: 'escalate_by_limit', label: 'Escalate by Designation Limit' },
   { value: 'role', label: 'By Role' },
   { value: 'designation', label: 'By Designation' },
   { value: 'user', label: 'Specific User' },
 ];
+
+const NO_APPROVER_SELECT_TYPES = ['reporting_manager', 'escalate_by_limit'];
 
 /**
  * A single approval step row. Uses explicit `value` props on every FormSelect
@@ -116,7 +120,7 @@ function StepRow({
           />
         </div>
         <div className="col-md-4">
-          {approverType && approverType !== 'reporting_manager' ? (
+          {approverType && !NO_APPROVER_SELECT_TYPES.includes(approverType) ? (
             /* value prop is required so the saved approver shows on edit */
             <FormSelect
               label="Approver"
@@ -131,9 +135,10 @@ function StepRow({
             <div className="mb-3">
               <label className="form-label fw-semibold">Approver</label>
               <div className="form-control-plaintext text-muted small">
-                {approverType === 'reporting_manager'
-                  ? "Resolved to the requester's reporting manager"
-                  : 'Select an approver type first'}
+                {approverType === 'reporting_manager' && "Resolved to the requester's reporting manager"}
+                {approverType === 'escalate_by_limit' &&
+                  "Climbs the reporting chain until an approver's designation limit covers the request amount"}
+                {!approverType && 'Select an approver type first'}
               </div>
             </div>
           )}
@@ -143,7 +148,40 @@ function StepRow({
   );
 }
 
+/**
+ * List rows only carry `steps_count` (not the actual steps, to keep the
+ * list payload light), so editing must fetch the full workflow — including
+ * its real steps — before the form mounts. Without this, the form would
+ * silently fall back to a single blank step and saving would wipe out the
+ * workflow's real configuration.
+ */
 function WorkflowForm({ record, onSubmit, onCancel }) {
+  const [fullRecord, setFullRecord] = useState(null);
+  const [loading, setLoading] = useState(Boolean(record));
+
+  useEffect(() => {
+    if (!record) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
+    workflowService
+      .get(record.id)
+      .then((full) => active && setFullRecord(full))
+      .catch(() => active && setFullRecord(record))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [record]);
+
+  if (loading) return <Spinner label="Loading workflow..." />;
+
+  return <WorkflowFormFields record={record ? fullRecord : null} onSubmit={onSubmit} onCancel={onCancel} />;
+}
+
+function WorkflowFormFields({ record, onSubmit, onCancel }) {
   const [saving, setSaving] = useState(false);
 
   const { options: approvalTypes } = useOptions(() => lookupService.approvalTypes(), []);
@@ -197,7 +235,7 @@ function WorkflowForm({ record, onSubmit, onCancel }) {
       steps: values.steps.map((s) => ({
         name: s.name,
         approver_type: s.approver_type,
-        approver_id: s.approver_type === 'reporting_manager' ? null : s.approver_id || null,
+        approver_id: NO_APPROVER_SELECT_TYPES.includes(s.approver_type) ? null : s.approver_id || null,
       })),
     };
     setSaving(true);

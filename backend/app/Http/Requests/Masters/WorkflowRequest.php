@@ -55,7 +55,7 @@ class WorkflowRequest extends FormRequest
                 $type = $step['approver_type'] ?? null;
                 $approverId = $step['approver_id'] ?? null;
 
-                if ($type === 'reporting_manager') {
+                if (in_array($type, ['reporting_manager', 'escalate_by_limit'], true)) {
                     continue;
                 }
 

@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useNavigate } from 'react-router-dom';
 import ResourceListPage from '../../components/crud/ResourceListPage';
+import Button from '../../components/ui/Button';
 import FormActions from '../../components/crud/FormActions';
 import FormInput from '../../components/ui/FormInput';
 import FormSelect from '../../components/ui/FormSelect';
@@ -37,6 +39,7 @@ function DesignationForm({ record, onSubmit, onCancel }) {
       name: record?.name || '',
       code: record?.code || '',
       level: record?.level || 1,
+      approval_limit: record?.approval_limit ?? '',
       description: record?.description || '',
       status: record ? record.status : 1,
     },
@@ -123,6 +126,14 @@ function DesignationForm({ record, onSubmit, onCancel }) {
             {...register('level', { valueAsNumber: true })}
           />
         </div>
+        <div className="col-md-3">
+          <FormInput
+            label="Approval Limit"
+            hint="Max amount this designation can approve; blank = unlimited"
+            error={errors.approval_limit}
+            {...register('approval_limit')}
+          />
+        </div>
         <div className="col-12">
           <FormInput label="Description" error={errors.description} {...register('description')} />
         </div>
@@ -143,12 +154,18 @@ function DesignationForm({ record, onSubmit, onCancel }) {
 }
 
 export default function Designations({ isEmbedded = false }) {
+  const navigate = useNavigate();
   const columns = [
     { key: 'level', label: 'Level', sortable: true, width: 90, render: (r) => <span className="badge text-bg-light">{r.level}</span> },
     { key: 'name', label: 'Name', sortable: true, render: (r) => <span className="fw-semibold">{r.name}</span> },
     { key: 'code', label: 'Code', sortable: true },
     { key: 'company', label: 'Company', render: (r) => r.company?.name || '—' },
     { key: 'department', label: 'Department', render: (r) => r.department?.name || '—' },
+    {
+      key: 'approval_limit',
+      label: 'Approval Limit',
+      render: (r) => (r.approval_limit !== null && r.approval_limit !== undefined ? r.approval_limit : <span className="text-muted">Unlimited</span>),
+    },
     { key: 'status', label: 'Status', sortable: true, render: (r) => <StatusBadge status={r.status} /> },
   ];
 
@@ -164,6 +181,13 @@ export default function Designations({ isEmbedded = false }) {
       searchPlaceholder="Search designations..."
       permissions={{ create: 'designations.create', edit: 'designations.edit', delete: 'designations.delete' }}
       createLabel="New Designation"
+      headerActions={
+        !isEmbedded && (
+          <Button variant="outline-primary" icon="bi-diagram-3" onClick={() => navigate('/designations/hierarchy')}>
+            Hierarchy Chart
+          </Button>
+        )
+      }
       renderForm={(props) => <DesignationForm {...props} />}
       renderFilters={({ filters, setFilters }) => (
         <StatusFilter

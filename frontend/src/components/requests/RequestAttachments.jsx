@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { toast } from 'react-toastify';
+import { alertSuccess, confirmAction } from '../../utils/swal';
 import attachmentService from '../../services/attachmentService';
 import { extractValidationErrors } from '../../services/api';
 import Button from '../ui/Button';
@@ -42,8 +43,8 @@ export default function RequestAttachments({ requestId, attachments = [], canUpl
     setUploading(true);
     try {
       await attachmentService.upload(requestId, files);
-      toast.success(`${files.length} file(s) uploaded.`);
       onChanged?.();
+      await alertSuccess(`${files.length} file(s) uploaded.`);
     } catch (error) {
       const errs = extractValidationErrors(error);
       const first = Object.values(errs)[0];
@@ -66,10 +67,16 @@ export default function RequestAttachments({ requestId, attachments = [], canUpl
   };
 
   const handleDelete = async (att) => {
+    const confirmed = await confirmAction({
+      title: 'Remove attachment?',
+      text: `Are you sure you want to remove "${att.file_name}"?`,
+      confirmButtonText: 'Yes, remove it',
+    });
+    if (!confirmed) return;
     try {
       await attachmentService.remove(att.id);
-      toast.success('Attachment removed.');
       onChanged?.();
+      await alertSuccess('Attachment removed.');
     } catch {
       /* handled by interceptor */
     }

@@ -97,6 +97,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Extra designation route – registered BEFORE crudRoutes.
     Route::get('designations/next-code', [DesignationController::class, 'nextCode'])
         ->middleware('permission:designations.create');
+    Route::put('designations/reorder', [DesignationController::class, 'reorder'])
+        ->middleware('permission:designations.edit');
     crudRoutes('designations', DesignationController::class, 'designations');
 
     Route::get('employees/next-code', [EmployeeController::class, 'nextCode'])

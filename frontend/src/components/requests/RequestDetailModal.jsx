@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { toast } from 'react-toastify';
+import { alertSuccess } from '../../utils/swal';
 import Modal from '../ui/Modal';
 import Button from '../ui/Button';
 import Spinner from '../ui/Spinner';
@@ -45,17 +45,17 @@ export default function RequestDetailModal({ open, requestId, mode = 'requester'
     onChanged?.();
   };
 
-  const afterChange = (updated, message) => {
+  const afterChange = async (updated, message) => {
     setRequest(updated);
-    if (message) toast.success(message);
     onChanged?.();
+    if (message) await alertSuccess(message);
   };
 
   const runRequester = async (fn, message) => {
     setBusy(true);
     try {
       const updated = await fn();
-      afterChange(updated, message);
+      await afterChange(updated, message);
     } finally {
       setBusy(false);
     }
@@ -69,7 +69,7 @@ export default function RequestDetailModal({ open, requestId, mode = 'requester'
     else if (action === 'return') updated = await approvalService.returnRequest(id, remarks);
     else if (action === 'forward') updated = await approvalService.forward(id, { to_user_id, remarks });
     else if (action === 'delegate') updated = await approvalService.delegate(id, { to_user_id, remarks });
-    afterChange(updated, `Request ${action === 'return' ? 'returned' : action + 'd'}.`);
+    await afterChange(updated, `Request ${action === 'return' ? 'returned' : action + 'd'}.`);
   };
 
   const footer = !request ? null : (

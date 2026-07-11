@@ -1,5 +1,11 @@
 import * as yup from 'yup';
 
+const optionalAmount = yup
+  .string()
+  .nullable()
+  .transform((v) => (v === '' ? null : v))
+  .matches(/^\d+(\.\d{1,2})?$/, { excludeEmptyString: true, message: 'Enter a valid amount' });
+
 const strongPassword = yup
   .string()
   .required('Password is required')
@@ -97,6 +103,7 @@ export const designationSchema = yup.object({
     .integer('Level must be a whole number')
     .min(1)
     .max(99),
+  approval_limit: optionalAmount,
   description: yup.string().nullable().max(255),
   status: yup.number().oneOf([0, 1]),
 });
@@ -120,12 +127,6 @@ export const approvalTypeSchema = yup.object({
   status: yup.number().oneOf([0, 1]),
 });
 
-const optionalAmount = yup
-  .string()
-  .nullable()
-  .transform((v) => (v === '' ? null : v))
-  .matches(/^\d+(\.\d{1,2})?$/, { excludeEmptyString: true, message: 'Enter a valid amount' });
-
 export const workflowSchema = yup.object({
   approval_type_id: yup.string().required('Approval type is required'),
   name: yup.string().required('Name is required').max(150),
@@ -142,9 +143,9 @@ export const workflowSchema = yup.object({
         approver_type: yup
           .string()
           .required('Approver type is required')
-          .oneOf(['reporting_manager', 'role', 'designation', 'user']),
+          .oneOf(['reporting_manager', 'role', 'designation', 'user', 'escalate_by_limit']),
         approver_id: yup.string().when('approver_type', {
-          is: (t) => t && t !== 'reporting_manager',
+          is: (t) => t && t !== 'reporting_manager' && t !== 'escalate_by_limit',
           then: (s) => s.required('Select an approver'),
           otherwise: (s) => s.nullable(),
         }),

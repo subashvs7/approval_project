@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Designation extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'department_id', 'name', 'code', 'level', 'description',
+        'company_id', 'department_id', 'name', 'code', 'level', 'approval_limit', 'description',
         'status', 'is_deleted', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
         'level' => 'integer',
+        'approval_limit' => 'decimal:2',
         'status' => 'integer',
         'is_deleted' => 'integer',
     ];

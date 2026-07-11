@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { toast } from 'react-toastify';
+import { alertSuccess, alertError } from '../../utils/swal';
 import useAuth from '../../hooks/useAuth';
 import useCrud from '../../hooks/useCrud';
 import PageHeader from '../../components/ui/PageHeader';
@@ -156,21 +156,24 @@ export default function MyRequests({ isEmbedded = false }) {
   };
 
   const submitForm = async (payload, files) => {
+    const wasEditing = Boolean(editing);
     let result;
     if (editing) result = await crud.update(editing.id, payload);
     else result = await crud.create(payload);
+
+    setFormOpen(false);
+    setEditing(null);
 
     if (files && files.length > 0) {
       try {
         await attachmentService.upload(result.id, files);
       } catch (err) {
-        toast.error('Request saved, but some files failed to upload.');
+        await alertError('Request saved, but some files failed to upload.');
+        return;
       }
     }
 
-    toast.success(`Request ${editing ? 'updated' : 'created'}.`);
-    setFormOpen(false);
-    setEditing(null);
+    await alertSuccess(`Request ${wasEditing ? 'updated' : 'created'}.`);
   };
 
   const columns = [

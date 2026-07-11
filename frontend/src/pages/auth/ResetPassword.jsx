@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
+import { alertSuccess } from '../../utils/swal';
 import authService from '../../services/authService';
 import { resetPasswordSchema } from '../../utils/validators';
 import { extractValidationErrors } from '../../services/api';
@@ -28,7 +28,7 @@ export default function ResetPassword() {
     setSubmitting(true);
     try {
       await authService.resetPassword({ ...values, token, email });
-      toast.success('Password reset successfully. Please sign in.');
+      await alertSuccess('Password reset successfully. Please sign in.');
       navigate('/login', { replace: true });
     } catch (error) {
       const fieldErrors = extractValidationErrors(error);

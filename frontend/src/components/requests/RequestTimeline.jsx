@@ -8,6 +8,7 @@ const STEP_ICON = {
 
 const APPROVER_TYPE_LABEL = {
   reporting_manager: 'Reporting Manager',
+  escalate_by_limit: 'Escalated by Limit',
   role: 'Role',
   designation: 'Designation',
   user: 'Specific User',

@@ -10,6 +10,7 @@ use App\Support\CodeGenerator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DesignationController extends BaseCrudController
 {
@@ -45,6 +46,34 @@ class DesignationController extends BaseCrudController
         );
 
         return $this->successResponse(['code' => $code], 'Next designation code generated.');
+    }
+
+    /**
+     * PUT /designations/reorder — bulk-set the `level` of one or more
+     * designations (used by the drag-and-drop hierarchy chart so the UI
+     * never has to ask a user to type a level number by hand).
+     */
+    public function reorder(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.id' => ['required', 'integer', 'distinct', 'exists:designations,id'],
+            'items.*.level' => ['required', 'integer', 'min:1', 'max:99'],
+        ]);
+
+        DB::transaction(function () use ($data) {
+            $designations = Designation::active()->whereIn('id', array_column($data['items'], 'id'))->get()->keyBy('id');
+
+            foreach ($data['items'] as $item) {
+                $designation = $designations->get($item['id']);
+                if ($designation && $designation->level !== $item['level']) {
+                    $designation->level = $item['level'];
+                    $designation->save();
+                }
+            }
+        });
+
+        return $this->successResponse(null, 'Hierarchy updated successfully.');
     }
 
     protected function modelClass(): string

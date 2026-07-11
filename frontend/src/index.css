@@ -207,6 +207,31 @@ body {
   }
 }
 
+/* ------------------------------------------------------------- SweetAlert */
+.aps-swal.swal2-popup {
+  font-size: 0.9rem;
+  --swal2-icon-zoom: 0.6;
+}
+.aps-swal .swal2-icon {
+  margin: 1rem auto 0.4rem;
+}
+.aps-swal .swal2-title {
+  font-size: 1.15rem;
+  padding: 0.25rem 0 0;
+}
+.aps-swal .swal2-html-container {
+  font-size: 0.85rem;
+  margin: 0.5rem 0 0;
+}
+.aps-swal .swal2-actions {
+  margin-top: 1rem;
+}
+.aps-swal .swal2-confirm,
+.aps-swal .swal2-cancel {
+  font-size: 0.85rem;
+  padding: 0.4rem 1.1rem;
+}
+
 /* ------------------------------------------------------------ Responsive */
 @media (max-width: 991.98px) {
   .aps-main {

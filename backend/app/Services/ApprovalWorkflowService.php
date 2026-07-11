@@ -62,17 +62,49 @@ class ApprovalWorkflowService
     /**
      * Resolve a workflow step's rule to a concrete approver user.
      * `$pivot` is the current point in the reporting chain (starts at the
-     * requester and advances upward for each reporting-manager step).
+     * requester and advances upward for each reporting-manager /
+     * escalate-by-limit step). `$amount` is the request amount, used by
+     * `escalate_by_limit` to decide how far up the chain to climb.
      */
-    public function resolveApprover(string $approverType, ?int $ruleId, User $pivot, User $requester): ?User
+    public function resolveApprover(string $approverType, ?int $ruleId, User $pivot, User $requester, ?float $amount = null): ?User
     {
         return match ($approverType) {
             'reporting_manager' => $pivot->reportingManager,
+            'escalate_by_limit' => $this->resolveByLimit($pivot, $amount),
             'user' => $ruleId ? User::active()->find($ruleId) : null,
             'role' => $this->firstScopedUser('role_id', $ruleId, $requester),
             'designation' => $this->firstScopedUser('designation_id', $ruleId, $requester),
             default => null,
         };
+    }
+
+    /**
+     * Climb the reporting-manager chain starting from `$pivot`, stopping at
+     * the first manager whose designation.approval_limit covers `$amount`
+     * (a null limit means unlimited authority). If nobody in the chain has
+     * a sufficient limit, the topmost manager found acts as the approver.
+     */
+    private function resolveByLimit(User $pivot, ?float $amount): ?User
+    {
+        $amount ??= 0.0;
+        $manager = $pivot->reportingManager;
+        $hops = 0;
+
+        while ($manager && $hops < 20) {
+            $limit = optional($manager->designation)->approval_limit;
+            if ($limit === null || $amount <= (float) $limit) {
+                return $manager;
+            }
+
+            $next = $manager->reportingManager;
+            if (! $next) {
+                return $manager; // topmost manager, even though under-limit
+            }
+            $manager = $next;
+            $hops++;
+        }
+
+        return $manager;
     }
 
     private function firstScopedUser(string $column, ?int $value, User $requester): ?User
@@ -127,11 +159,12 @@ class ApprovalWorkflowService
 
             $requester = $request->requester;
             $pivot = $requester;
+            $amount = $request->amount !== null ? (float) $request->amount : null;
 
             foreach ($steps as $step) {
-                $assignee = $this->resolveApprover($step->approver_type, $step->approver_id, $pivot, $requester);
+                $assignee = $this->resolveApprover($step->approver_type, $step->approver_id, $pivot, $requester, $amount);
 
-                if ($step->approver_type === 'reporting_manager' && $assignee) {
+                if (in_array($step->approver_type, ['reporting_manager', 'escalate_by_limit'], true) && $assignee) {
                     $pivot = $assignee; // climb the chain for subsequent manager steps
                 }
 

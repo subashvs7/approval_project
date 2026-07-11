@@ -26,6 +26,7 @@ const Companies = lazy(() => import('./pages/masters/Companies'));
 const Branches = lazy(() => import('./pages/masters/Branches'));
 const Departments = lazy(() => import('./pages/masters/Departments'));
 const Designations = lazy(() => import('./pages/masters/Designations'));
+const DesignationHierarchy = lazy(() => import('./pages/masters/DesignationHierarchy'));
 const Employees = lazy(() => import('./pages/masters/Employees'));
 const ApprovalCategories = lazy(() => import('./pages/masters/ApprovalCategories'));
 const ApprovalTypes = lazy(() => import('./pages/masters/ApprovalTypes'));
@@ -74,6 +75,7 @@ export default function App() {
               </Route>
               <Route element={<ProtectedRoute permission="designations.view" />}>
                 <Route path="/designations" element={<Designations />} />
+                <Route path="/designations/hierarchy" element={<DesignationHierarchy />} />
               </Route>
               <Route element={<ProtectedRoute permission="employees.view" />}>
                 <Route path="/employees" element={<Employees />} />

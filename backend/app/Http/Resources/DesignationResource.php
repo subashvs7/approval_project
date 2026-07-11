@@ -27,6 +27,7 @@ class DesignationResource extends JsonResource
             'name' => $this->name,
             'code' => $this->code,
             'level' => $this->level,
+            'approval_limit' => $this->approval_limit !== null ? (float) $this->approval_limit : null,
             'description' => $this->description,
             'status' => $this->status,
             'created_at' => optional($this->created_at)->toIso8601String(),

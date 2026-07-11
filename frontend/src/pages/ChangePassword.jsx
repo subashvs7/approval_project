@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { toast } from 'react-toastify';
+import { alertSuccess } from '../utils/swal';
 import authService from '../services/authService';
 import { changePasswordSchema } from '../utils/validators';
 import { extractValidationErrors } from '../services/api';
@@ -23,8 +23,8 @@ export default function ChangePassword() {
     setSubmitting(true);
     try {
       await authService.changePassword(values);
-      toast.success('Password changed successfully.');
       reset();
+      await alertSuccess('Password changed successfully.');
     } catch (error) {
       const fieldErrors = extractValidationErrors(error);
       Object.entries(fieldErrors).forEach(([field, message]) =>

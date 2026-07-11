@@ -1,4 +1,5 @@
 import { createCrudService } from './crudService';
+import { invalidateCache } from './cache';
 import api from './api';
 
 /**
@@ -42,6 +43,12 @@ export const designationService = {
     if (name) params.name = name;
     return api.get('/designations/next-code', { params }).then((r) => r.data.data.code);
   },
+  /** Bulk-sets `level` on one or more designations, e.g. [{ id, level }]. */
+  reorder: (items) =>
+    api.put('/designations/reorder', { items }).then((r) => {
+      invalidateCache();
+      return r.data;
+    }),
 };
 export const employeeService = {
   ...createCrudService('employees'),

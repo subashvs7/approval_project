@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { toast } from 'react-toastify';
+import { alertSuccess, confirmAction } from '../../utils/swal';
 import useAuth from '../../hooks/useAuth';
 import useCrud from '../../hooks/useCrud';
 import PageHeader from '../ui/PageHeader';
@@ -7,7 +7,6 @@ import SearchInput from '../ui/SearchInput';
 import DataTable from '../ui/DataTable';
 import Pagination from '../ui/Pagination';
 import Modal from '../ui/Modal';
-import ConfirmDialog from '../ui/ConfirmDialog';
 import Button from '../ui/Button';
 
 /**
@@ -44,13 +43,13 @@ export default function ResourceListPage({
   canDeleteRow,
   canEditRow,
   isEmbedded = false,
+  headerActions,
 }) {
   const { hasPermission } = useAuth();
   const crud = useCrud(service, crudOptions);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
-  const [deleting, setDeleting] = useState(null);
 
   const canCreate = !permissions.create || hasPermission(permissions.create);
   const canEdit = !permissions.edit || hasPermission(permissions.edit);
@@ -73,19 +72,25 @@ export default function ResourceListPage({
 
   // Returns a promise; throws on validation error so the form can surface it.
   const submitRecord = async (payload) => {
+    const wasEditing = Boolean(editing);
     if (editing) {
       await crud.update(editing.id, payload);
     } else {
       await crud.create(payload);
     }
-    toast.success(`${entityName} ${editing ? 'updated' : 'created'} successfully.`);
     closeModal();
+    await alertSuccess(`${entityName} ${wasEditing ? 'updated' : 'created'} successfully.`);
   };
 
-  const confirmDelete = async () => {
-    await crud.remove(deleting.id);
-    toast.success(`${entityName} deleted successfully.`);
-    setDeleting(null);
+  const handleDelete = async (row) => {
+    const confirmed = await confirmAction({
+      title: `Delete ${entityName}?`,
+      text: `Are you sure you want to delete "${row.name}"? This can be reactivated later by an administrator.`,
+      confirmButtonText: 'Yes, delete it',
+    });
+    if (!confirmed) return;
+    await crud.remove(row.id);
+    await alertSuccess(`${entityName} deleted successfully.`);
   };
 
   const actions =
@@ -101,7 +106,7 @@ export default function ResourceListPage({
                 </button>
               )}
               {showDelete && (
-                <button className="btn btn-sm btn-light text-danger" title="Delete" onClick={() => setDeleting(row)}>
+                <button className="btn btn-sm btn-light text-danger" title="Delete" onClick={() => handleDelete(row)}>
                   <i className="bi bi-trash" />
                 </button>
               )}
@@ -114,6 +119,7 @@ export default function ResourceListPage({
     <div>
       {!isEmbedded && (
         <PageHeader title={title} subtitle={subtitle}>
+          {headerActions}
           {canCreate && (
             <Button icon="bi-plus-lg" onClick={openCreate}>
               {createLabel}
@@ -157,15 +163,6 @@ export default function ResourceListPage({
         {modalOpen &&
           renderForm({ record: editing, onSubmit: submitRecord, onCancel: closeModal })}
       </Modal>
-
-      <ConfirmDialog
-        open={Boolean(deleting)}
-        title={`Delete ${entityName}`}
-        message={`Are you sure you want to delete "${deleting?.name}"? This can be reactivated later by an administrator.`}
-        confirmLabel="Delete"
-        onConfirm={confirmDelete}
-        onClose={() => setDeleting(null)}
-      />
     </div>
   );
 }

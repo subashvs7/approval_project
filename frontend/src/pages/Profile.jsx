@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { toast } from 'react-toastify';
+import { alertSuccess } from '../utils/swal';
 import useAuth from '../hooks/useAuth';
 import authService from '../services/authService';
 import { profileSchema } from '../utils/validators';
@@ -35,7 +35,7 @@ export default function Profile() {
     try {
       const updated = await authService.updateProfile(values);
       setUser(updated);
-      toast.success('Profile updated successfully.');
+      await alertSuccess('Profile updated successfully.');
     } catch (error) {
       const fieldErrors = extractValidationErrors(error);
       Object.entries(fieldErrors).forEach(([field, message]) =>

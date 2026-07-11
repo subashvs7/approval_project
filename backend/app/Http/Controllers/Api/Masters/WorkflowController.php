@@ -115,7 +115,7 @@ class WorkflowController extends BaseCrudController
                 'step_order' => $index + 1,
                 'name' => $step['name'],
                 'approver_type' => $step['approver_type'],
-                'approver_id' => $step['approver_type'] === 'reporting_manager'
+                'approver_id' => in_array($step['approver_type'], ['reporting_manager', 'escalate_by_limit'], true)
                     ? null
                     : ($step['approver_id'] ?? null),
                 'status' => 1,

@@ -32,6 +32,7 @@ class DesignationRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'code' => $codeRules,
             'level' => ['sometimes', 'integer', 'min:1', 'max:99'],
+            'approval_limit' => ['nullable', 'numeric', 'min:0'],
             'description' => ['nullable', 'string', 'max:255'],
             'status' => ['sometimes', Rule::in([0, 1])],
         ];
